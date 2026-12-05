@@ -3,8 +3,8 @@ from .. import ranking
 from ..tools import costs, maps
 
 BATCH = 6
-DEFAULT_MAX_MINUTES = 30
-WIDER_MINUTES = 60  # used only when nothing at all is within the default  # "close to" needs a limit even if the user gives none
+DEFAULT_MAX_MINUTES = 30  # "close to" needs a limit even if the user gives none
+WIDER_MINUTES = 60  # used only when nothing at all is within the default
 
 
 def limit(req):

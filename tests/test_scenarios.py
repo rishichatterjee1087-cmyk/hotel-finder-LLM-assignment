@@ -319,3 +319,31 @@ def test_reranking_keeps_every_hotel_already_checked():
         s = graph.choose(s, {"label": order, "change": {"priority": order}})
         compared = {t["arg"] for t in s["tasks"] if t["kind"] == "locate"}
         assert checked <= compared
+
+
+def test_denying_a_car_keeps_transport_in_the_ranking():
+    from hotelagent.agents import intake
+    for text in ("I don't have my own car", "we are not travelling by car", "no car with us"):
+        assert intake.says_no_transport_needed(text) is False, text
+    for text in ("we have our own car", "dont need public transport have own car", "going by car"):
+        assert intake.says_no_transport_needed(text) is True, text
+    assert intake.says_no_transport_needed("need wifi") is None
+
+
+def test_changing_dates_does_not_invent_a_length_of_stay():
+    s = graph.send({}, FULL)
+    s = graph.send(s, "12-17 Jan")
+    assert not s["request"].get("note")
+
+
+def test_filtered_list_only_holds_nearby_hotels():
+    s = graph.send({}, FULL.replace("15,000", "6500"))
+    assert s["nearby"] and all(min(n["km"].values()) <= 7 for n in s["nearby"])
+
+
+def test_features_the_user_did_not_name_are_ignored(monkeypatch):
+    from hotelagent import llm
+    monkeypatch.setattr(llm, "ask_json", lambda prompt: {
+        "city": "goa", "places": ["baga beach"], "amenities": ["wifi", "parking"], "quiet": True})
+    s = graph.send({}, "goa near baga beach, i need wifi and we are driving down")
+    assert s["request"]["amenities"] == ["wifi"] and not s["request"].get("quiet")

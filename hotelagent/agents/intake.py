@@ -51,16 +51,47 @@ NO_TRANSPORT = (r"(don'?t|do not|dont|no) need (for )?(any )?(public )?transport
                 r"(i|we) have (a|our|my) car|rented car|public transport (is )?(not|isn'?t) (needed|important)")
 
 
+NEGATION = r"\b(no|not|don'?t|dont|without|never|can'?t|cannot|won'?t|aren'?t|isn'?t)\b[^.;,!?]*$"
+
+
+def says_no_transport_needed(text):
+    """True if the user has a car or waves transport away, False if they deny having a car, else None."""
+    t = text.lower()
+    matches = list(re.finditer(NO_TRANSPORT, t))
+    if any(not re.search(NEGATION, t[:m.start()]) for m in matches):
+        return True
+    return False if matches or re.search(r"\bno car\b", t) else None
+
+
 def transport_wish(found, text):
     """Respect 'I have my own car': transport then counts for nothing."""
-    t = text.lower()
-    if re.search(NO_TRANSPORT, t):
+    wish = says_no_transport_needed(text)
+    if wish:
         found["no_transport"] = True
         if found.get("priority"):
             rest = [f for f in found["priority"].split(">") if f != "transport"]
             found["priority"] = ">".join(rest) or "balanced"
-    elif "transport" in str(found.get("priority", "")):
+    elif wish is False or "transport" in str(found.get("priority", "")):
         found["no_transport"] = False
+    return found
+
+
+MENTIONS = {"wifi": r"wi-?fi|internet", "breakfast": r"breakfast", "pool": r"\bpool|swim",
+            "parking": r"parking|car park", "gym": r"\bgym|fitness", "ac": r"\bac\b|a/c|air.?con"}
+
+
+def drop_unmentioned_features(found, text, before):
+    """A language model may add or remove features. Only the ones the message names can change."""
+    t = text.lower()
+    if "amenities" in found:
+        wanted, old = set(found["amenities"]), set(before.get("amenities", []))
+        result = sorted(a for a in AMENITIES if (a in wanted if re.search(MENTIONS[a], t) else a in old))
+        if result == sorted(old):
+            del found["amenities"]
+        else:
+            found["amenities"] = result
+    if "quiet" in found and not re.search(r"quiet|peace|nois|calm|sleep|silent", t):
+        del found["quiet"]
     return found
 
 
@@ -300,7 +331,7 @@ def run(state):
         if answering:
             found.update(preference_rules(text, asked))
     if how == "Gemini" and not answering:
-        found = drop_unstated(found, text)
+        found = drop_unmentioned_features(drop_unstated(found, text), text, req)
     if (per_night := nightly_amount(text)) is not None:
         found["budget_per_night"] = per_night
         found.pop("budget", None)
@@ -313,7 +344,11 @@ def run(state):
     found = transport_wish(found, text)
     before = dict(req)
     req.update(found)
-    claimed = found.get("nights", before.get("nights"))
+    claimed = found.get("nights")
+    if claimed:
+        req["stated_nights"] = claimed
+    elif not before.get("check_out"):  # said earlier, before any dates were known
+        claimed = before.get("stated_nights")
     req = stay_and_budget(req, found)
     if "check_out" in found and claimed and req.get("nights") and claimed != req["nights"]:
         req["note"] = (f"You mentioned {claimed} days or nights, but {req['check_in']} to {req['check_out']} "

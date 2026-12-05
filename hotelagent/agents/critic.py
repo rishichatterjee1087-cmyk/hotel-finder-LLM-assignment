@@ -94,7 +94,7 @@ def shortlist(state, passed):
 
 
 def nearby_excluded(state):
-    """The closest hotels that never got examined because of budget or amenities, and why."""
+    """Hotels right by a requested place that were left out for being over budget."""
     req, out = state["request"], []
     if not state.get("coords"):
         return out
@@ -109,8 +109,7 @@ def nearby_excluded(state):
             out.append({"name": h["name"], "reasons": reasons, "km": km, "rating": h["rating"],
                         "per_night": round(total / stay), "total": total, "over": total - req["budget"],
                         "link": best["link"], "images": h.get("images", [])[:1]})
-    close = [n for n in out if min(n["km"].values()) <= RIGHT_BY_KM]
-    return out[:max(5, len(close))]  # never hide one that is right by a requested place
+    return [n for n in out if min(n["km"].values()) <= RIGHT_BY_KM][:12]
 
 
 def run(state):
