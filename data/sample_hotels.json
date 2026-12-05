@@ -1,0 +1,728 @@
+{
+ "synthetic": true,
+ "places": {
+  "baga beach": [
+   15.5553,
+   73.7517
+  ],
+  "calangute beach": [
+   15.5439,
+   73.7553
+  ],
+  "anjuna beach": [
+   15.5736,
+   73.741
+  ],
+  "fort aguada": [
+   15.492,
+   73.7737
+  ],
+  "candolim beach": [
+   15.518,
+   73.762
+  ],
+  "panjim": [
+   15.4909,
+   73.8278
+  ],
+  "dabolim airport": [
+   15.3808,
+   73.8314
+  ],
+  "palolem beach": [
+   15.01,
+   74.0232
+  ],
+  "madgaon": [
+   15.2736,
+   73.9581
+  ],
+  "cabo de rama fort": [
+   15.0886,
+   73.9199
+  ]
+ },
+ "hotels": [
+  {
+   "id": "h1",
+   "name": "Casa Marisol",
+   "city": "goa",
+   "lat": 15.556,
+   "lng": 73.754,
+   "rating": 4.4,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "ac"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "Casa Marisol offers wifi, breakfast, ac. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Very quiet at night, we slept really well.",
+    "Rooms were spotless and cleaned daily.",
+    "Breakfast was tasty with plenty of options."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2600,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/demostay/h1"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 2808,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h1"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2470,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h1"
+    }
+   ]
+  },
+  {
+   "id": "h2",
+   "name": "Blue Lagoon Residency",
+   "city": "goa",
+   "lat": 15.5548,
+   "lng": 73.7525,
+   "rating": 4.1,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "pool",
+    "ac"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "Blue Lagoon Residency offers wifi, breakfast, pool, ac. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Staff were friendly and helped us plan the trip.",
+    "Loud construction next door from early morning, impossible to sleep.",
+    "Loud construction next door from early morning, impossible to sleep.",
+    "Loud construction next door from early morning, impossible to sleep."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2310,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/demostay/h2"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 2037,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h2"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2163,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/mockbookings/h2"
+    }
+   ]
+  },
+  {
+   "id": "h3",
+   "name": "Sandpiper Stay",
+   "city": "goa",
+   "lat": 15.5465,
+   "lng": 73.757,
+   "rating": 4.0,
+   "amenities": [
+    "wifi",
+    "ac",
+    "parking"
+   ],
+   "claims": [],
+   "description": "Sandpiper Stay offers wifi, ac, parking.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Rooms were spotless and cleaned daily.",
+    "Staff were friendly and helped us plan the trip.",
+    "Wifi barely worked and kept disconnecting."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 1674,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/demostay/h3"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 1890,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": false,
+     "link": "https://example.com/sampletrips/h3"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2016,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h3"
+    }
+   ]
+  },
+  {
+   "id": "h4",
+   "name": "Fort View Inn",
+   "city": "goa",
+   "lat": 15.5005,
+   "lng": 73.772,
+   "rating": 4.5,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "ac",
+    "parking"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "Fort View Inn offers wifi, breakfast, ac, parking. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Very quiet at night, we slept really well.",
+    "Staff were friendly and helped us plan the trip.",
+    "Breakfast was tasty with plenty of options."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2900,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/demostay/h4"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 3132,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h4"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2755,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h4"
+    }
+   ]
+  },
+  {
+   "id": "h5",
+   "name": "Anjuna Beats Hostel",
+   "city": "goa",
+   "lat": 15.572,
+   "lng": 73.743,
+   "rating": 3.9,
+   "amenities": [
+    "wifi"
+   ],
+   "claims": [],
+   "description": "Anjuna Beats Hostel offers wifi.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Staff were friendly and helped us plan the trip.",
+    "Party music from the bar was noisy until 2 am.",
+    "Party music from the bar was noisy until 2 am.",
+    "Bathroom was dirty and the sheets had stains."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 990,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/demostay/h5"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 873,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h5"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 927,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/mockbookings/h5"
+    }
+   ]
+  },
+  {
+   "id": "h6",
+   "name": "Palm Grove Cottages",
+   "city": "goa",
+   "lat": 15.539,
+   "lng": 73.764,
+   "rating": 4.3,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "pool",
+    "parking"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "Palm Grove Cottages offers wifi, breakfast, pool, parking. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Very quiet at night, we slept really well.",
+    "Rooms were spotless and cleaned daily.",
+    "Wifi was fast enough for video calls."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2139,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/demostay/h6"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 2415,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": false,
+     "link": "https://example.com/sampletrips/h6"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2576,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h6"
+    }
+   ]
+  },
+  {
+   "id": "h7",
+   "name": "Coral Crest Resort",
+   "city": "goa",
+   "lat": 15.518,
+   "lng": 73.766,
+   "rating": 4.7,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "pool",
+    "ac",
+    "parking",
+    "gym"
+   ],
+   "claims": [],
+   "description": "Coral Crest Resort offers wifi, breakfast, pool, ac, parking, gym.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Rooms were spotless and cleaned daily.",
+    "Breakfast was tasty with plenty of options.",
+    "Staff were friendly and helped us plan the trip."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 5200,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": false,
+     "link": "https://example.com/demostay/h7"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 5616,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h7"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 4940,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h7"
+    }
+   ]
+  },
+  {
+   "id": "h8",
+   "name": "Seashell Budget Rooms",
+   "city": "goa",
+   "lat": 15.5535,
+   "lng": 73.758,
+   "rating": 3.4,
+   "amenities": [
+    "wifi",
+    "ac"
+   ],
+   "claims": [
+    "clean"
+   ],
+   "description": "Seashell Budget Rooms offers wifi, ac. Advertised as clean.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Staff were friendly and helped us plan the trip.",
+    "Bathroom was dirty and the sheets had stains.",
+    "Bathroom was dirty and the sheets had stains.",
+    "They refused a refund after we cancelled a day early."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 1320,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/demostay/h8"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 1164,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h8"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 1236,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/mockbookings/h8"
+    }
+   ]
+  },
+  {
+   "id": "h9",
+   "name": "The Laterite House",
+   "city": "goa",
+   "lat": 15.53,
+   "lng": 73.769,
+   "rating": 4.6,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "ac"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "The Laterite House offers wifi, breakfast, ac. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Very quiet at night, we slept really well.",
+    "Breakfast was tasty with plenty of options.",
+    "Rooms were spotless and cleaned daily."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2883,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/demostay/h9"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 3255,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/sampletrips/h9"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 3472,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h9"
+    }
+   ]
+  },
+  {
+   "id": "h10",
+   "name": "Mandovi Business Hotel",
+   "city": "goa",
+   "lat": 15.495,
+   "lng": 73.825,
+   "rating": 4.0,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "ac",
+    "gym",
+    "parking"
+   ],
+   "claims": [],
+   "description": "Mandovi Business Hotel offers wifi, breakfast, ac, gym, parking.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Wifi was fast enough for video calls.",
+    "Rooms were spotless and cleaned daily."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2400,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/demostay/h10"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 2592,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h10"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2280,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h10"
+    }
+   ]
+  },
+  {
+   "id": "h11",
+   "name": "Dune Whisper Villas",
+   "city": "goa",
+   "lat": 15.575,
+   "lng": 73.7445,
+   "rating": 4.4,
+   "amenities": [
+    "wifi",
+    "pool",
+    "ac",
+    "parking"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "Dune Whisper Villas offers wifi, pool, ac, parking. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Very quiet at night, we slept really well.",
+    "Rooms were spotless and cleaned daily.",
+    "They refused a refund after we cancelled a day early."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 4180,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/demostay/h11"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 3686,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h11"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 3914,
+     "taxes_included": false,
+     "tax_percent": 12,
+     "refundable": false,
+     "link": "https://example.com/mockbookings/h11"
+    }
+   ]
+  },
+  {
+   "id": "h12",
+   "name": "Airport Halt Lodge",
+   "city": "goa",
+   "lat": 15.385,
+   "lng": 73.835,
+   "rating": 3.7,
+   "amenities": [
+    "wifi",
+    "ac",
+    "parking"
+   ],
+   "claims": [],
+   "description": "Airport Halt Lodge offers wifi, ac, parking.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Rooms were spotless and cleaned daily.",
+    "Loud construction next door from early morning, impossible to sleep."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 1023,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/demostay/h12"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 1155,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/sampletrips/h12"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 1232,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h12"
+    }
+   ]
+  },
+  {
+   "id": "h13",
+   "name": "Palolem Driftwood",
+   "city": "goa",
+   "lat": 15.012,
+   "lng": 74.025,
+   "rating": 4.5,
+   "amenities": [
+    "wifi",
+    "breakfast"
+   ],
+   "claims": [
+    "quiet"
+   ],
+   "description": "Palolem Driftwood offers wifi, breakfast. Advertised as quiet.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Very quiet at night, we slept really well.",
+    "Staff were friendly and helped us plan the trip.",
+    "Breakfast was tasty with plenty of options."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 1900,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/demostay/h13"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 2052,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h13"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 1805,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/mockbookings/h13"
+    }
+   ]
+  },
+  {
+   "id": "h14",
+   "name": "Hibiscus Courtyard",
+   "city": "goa",
+   "lat": 15.547,
+   "lng": 73.7625,
+   "rating": 4.2,
+   "amenities": [
+    "wifi",
+    "breakfast",
+    "ac",
+    "parking"
+   ],
+   "claims": [],
+   "description": "Hibiscus Courtyard offers wifi, breakfast, ac, parking.",
+   "policy": "Free cancellation up to 48 hours before check-in on refundable rates. Non-refundable rates cannot be cancelled.",
+   "reviews": [
+    "Breakfast was tasty with plenty of options.",
+    "Staff were friendly and helped us plan the trip.",
+    "Rooms were spotless and cleaned daily."
+   ],
+   "offers": [
+    {
+     "site": "DemoStay",
+     "per_night": 2200,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/demostay/h14"
+    },
+    {
+     "site": "SampleTrips",
+     "per_night": 1940,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": true,
+     "link": "https://example.com/sampletrips/h14"
+    },
+    {
+     "site": "MockBookings",
+     "per_night": 2060,
+     "taxes_included": true,
+     "tax_percent": 0,
+     "refundable": false,
+     "link": "https://example.com/mockbookings/h14"
+    }
+   ]
+  }
+ ]
+}

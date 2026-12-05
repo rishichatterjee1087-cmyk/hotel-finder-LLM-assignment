@@ -1,0 +1,8 @@
+chromadb==1.5.9
+fpdf2==2.9.0
+google-genai==3.7.0
+langgraph==1.2.25
+pytest==9.2.0
+python-dotenv==1.2.4
+requests==2.34.2
+streamlit==1.68.0
