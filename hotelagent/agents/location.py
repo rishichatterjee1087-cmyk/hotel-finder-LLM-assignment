@@ -74,3 +74,23 @@ def run(state):
     if provider_failed:
         out["provider"] = used  # adapt: stop retrying a provider that is down
     return out
+
+
+def station_distances(state):
+    """After ranking: look up the nearest bus stop and metro station for the shortlisted hotels only."""
+    results, stops = state["results"], dict(state.get("stops", {}))
+    trace = list(state.get("trace", []))
+    hotels = {h["id"]: h for h in state["pool"]}
+    missing = {r["id"]: (hotels[r["id"]]["lat"], hotels[r["id"]]["lng"]) for r in results if r["id"] not in stops}
+    live = config.get("DATA_MODE", "sample") == "live"
+    if live and missing:
+        try:
+            if "transit" in state.get("fail", []):
+                raise RuntimeError("simulated outage")
+            stops.update(transit.nearest_stops(missing))
+            trace.append({"agent": "Location", "message": f"Checked bus and metro stops for {len(missing)} hotels."})
+        except Exception as exc:  # leave them missing, so a later run tries again
+            trace.append({"agent": "Location", "message": f"Bus and metro lookup failed ({type(exc).__name__})."})
+    unavailable = ["Nearest bus stop: not available in sample mode", "Nearest metro station: not available in sample mode"]
+    rows = [{**r, "stop_lines": transit.stop_lines(stops.get(r["id"])) if live else unavailable} for r in results]
+    return {"results": rows, "stops": stops, "trace": trace}

@@ -40,7 +40,7 @@ def test_conflicting_listing_and_reviews_is_rejected():
 
 
 def test_impossible_requirements_offer_tradeoffs():
-    s = graph.send({}, FULL.replace("15,000", "4000"))
+    s = graph.send({}, FULL.replace("15,000", "2000"))
     assert s["status"] == "need_choice" and s["options"]
     s = graph.choose(s, s["options"][0])
     assert s["status"] in ("need_approval", "need_choice")
@@ -142,9 +142,9 @@ def test_asks_priority_and_ranking_follows_the_answer():
     s = graph.send(s, "price then rating")
     assert s["request"]["priority"] == "price>rating" and s["status"] == "need_approval"
     by_price = s["results"][0]["breakdown"]
-    assert next(r["Out of"] for r in by_price if r["Factor"] == "Price") == 45
+    assert next(r["Out of"] for r in by_price if r["Factor"] == "Location") == 35
     s = graph.choose(s, {"label": "Re-rank", "change": {"priority": "location"}})
-    assert next(r["Out of"] for r in s["results"][0]["breakdown"] if r["Factor"] == "Location") == 55
+    assert next(r["Out of"] for r in s["results"][0]["breakdown"] if r["Factor"] == "Location") == 55, "a location-first ranking"
 
 
 def test_transport_from_listing_data():
@@ -185,3 +185,137 @@ def test_described_needs_fill_both_preferences_and_get_a_recommendation():
     s = graph.send(s, "my budget is tight and I really care about public transport")
     assert s["request"]["budget_tight"] is True and s["request"]["priority"] == "transport"
     assert s["status"] == "need_approval" and s["results"][0]["name"] in s["advice"]
+
+
+PROMPT = ("goa i plan to visit colva and benaulim beach by car so they should be close. for 4 people i want to "
+          "spend not more than 8000 a night. i need wifi and breakfast. location and rating is a must")
+
+
+def test_nightly_budget_is_remembered_until_the_stay_is_known():
+    s = graph.send({}, PROMPT)
+    req = s["request"]
+    assert req["budget_per_night"] == 8000 and req["places"] == ["colva", "benaulim beach"]
+    assert req["priority"] == "location>rating" and req["guests"] == 4
+    assert "₹8,000 per night" in s["question"] and "❌ Budget" not in s["question"]
+    s = graph.send(s, "from 12 jan for 4 days")
+    assert s["request"]["check_out"].endswith("01-16") and s["request"]["budget"] == 32000
+    assert s.get("asked") != "budget_tight", "priorities were already stated"
+    s = graph.send(s, "make it 2 nights")
+    assert s["request"]["budget"] == 16000
+    s = graph.send(s, "budget 20000")
+    assert s["request"]["budget"] == 20000 and "budget_per_night" not in s["request"]
+
+
+def test_nights_before_dates():
+    s = graph.send({}, "goa near baga beach, 2 people, 5k a night for 4 nights")
+    assert s["request"]["budget"] == 20000 and s["asked"] == "check_in"
+
+
+def test_guessed_preferences_are_dropped(monkeypatch):
+    from hotelagent import llm
+    guess = {"city": "goa", "check_in": "2027-01-12", "check_out": "2027-01-15", "guests": 2, "budget": 15000,
+             "places": ["baga beach"], "priority": "price", "budget_tight": True}
+    monkeypatch.setattr(llm, "ask_json", lambda prompt: dict(guess))
+    s = graph.send({}, "Goa, 12-15 Jan, 2 people, budget 15000, close to Baga Beach")
+    assert "priority" not in s["request"] and "budget_tight" not in s["request"]
+    assert s["asked"] == "budget_tight", "the user must still be asked"
+
+
+def test_nearest_bus_and_metro_are_reported(monkeypatch):
+    from hotelagent.tools import transit
+    monkeypatch.setattr(transit, "_fetch", lambda query: {"elements": [
+        {"lat": 25.001, "lon": 55.0, "tags": {"highway": "bus_stop", "name": "Gate 1"}}]})
+    info = transit.nearest_stops({"h": (25.0, 55.0)})["h"]
+    text = " | ".join(transit.stop_lines(info))
+    assert "Gate 1" in text and "metro station: none mapped" in text
+    assert "could not be checked" in transit.stop_lines(None)[0]
+
+
+def test_shortlist_lists_requested_features():
+    s = graph.send({}, FULL)
+    assert all({"wifi", "breakfast"} <= set(r["features"]) and r["stop_lines"] for r in s["results"])
+
+
+def test_location_always_counts_and_own_car_drops_transport():
+    from hotelagent import ranking
+    for order in ("price", "rating>price", "transport>price>rating", "balanced"):
+        for tight in (True, False, None):
+            assert ranking.weights(order, tight)["location"] >= 35
+    s = graph.send({}, "goa near baga beach, 8000 a night for 4 days. 4 people. dont need public transport "
+                       "have own car. need good location and rating. location and rating matter")
+    s = graph.send(s, "25-28 jan")
+    assert s["request"]["no_transport"] and "transport" not in s["request"]["priority"]
+    assert s["request"]["budget"] == 24000 and "I used 3 nights" in s["request"]["note"]
+    assert all(t["minutes"] <= 30 for r in s["results"] for t in r["travel"].values())
+    assert next(b["Out of"] for b in s["results"][0]["breakdown"] if b["Factor"] == "Transport") == 0
+
+
+def test_live_rates_are_not_multiplied_by_rooms():
+    from hotelagent.tools import costs
+    req = {"check_in": "2027-01-25", "check_out": "2027-01-28", "guests": 4}
+    offer = {"per_night": 1000, "tax_percent": 0}
+    assert costs.price_offers({"offers": [offer]}, req)[0]["total"] == 6000
+    assert costs.price_offers({"offers": [{**offer, "covers_party": True}]}, req)[0]["total"] == 3000
+
+
+def test_missing_amenities_are_flagged_not_filtered():
+    s = graph.send({}, "Goa, 12-15 Jan, 2 people, budget 15000, close to Baga Beach, need pool and gym, "
+                       "flexible budget, balanced")
+    assert s["status"] == "need_approval"
+    lacking = [r for r in s["results"] if not all(r["features"].values())]
+    assert lacking and all("You asked for" in r["warnings"][0] for r in lacking)
+    assert not any("amenity" in reason for r in s["rejected"] for reason in r["reasons"])
+
+
+def test_prices_show_nightly_and_total():
+    s = graph.send({}, FULL)
+    assert all(r["nights"] == 3 and abs(r["per_night"] * 3 - r["best"]["total"]) <= 2 for r in s["results"])
+    s = graph.send({}, FULL.replace("15,000", "6500"))
+    assert any("per night" in reason for n in s["nearby"] for reason in n["reasons"])
+
+
+def test_bad_rating_costs_three_points():
+    from hotelagent import ranking
+    req = {"budget": 10000}
+    travel = {"x": {"minutes": 10}}
+    _, rows = ranking.score(req, 5000, travel, 3.0, None, 0)
+    assert {"Factor": "Bad guest rating", "Points": -3, "Out of": 0} in rows
+    assert not any(r["Factor"] == "Bad guest rating" for r in ranking.score(req, 5000, travel, 4.2, None, 0)[1])
+
+
+def test_limit_widens_only_when_nothing_is_close():
+    s = graph.send({}, "Goa, 12-15 Jan, 2 people, budget 30000, close to Cabo de Rama Fort, flexible budget, balanced")
+    assert s["status"] == "need_approval" and "widened" in s["request"]["limit_note"]
+    assert all(t["minutes"] <= 60 for r in s["results"] for t in r["travel"].values())
+    s = graph.send({}, FULL)
+    assert not s["request"].get("limit_note")
+
+
+def test_group_is_priced_as_one_unit_or_separate_rooms(monkeypatch):
+    from hotelagent.tools import hotels, costs
+    def fake(params):
+        nightly = {4: 16000, 2: 5000}[params["adults"]]
+        return {"properties": [{"name": "La Test", "gps_coordinates": {"latitude": 15.0, "longitude": 74.0},
+                                "rate_per_night": {"extracted_lowest": nightly}}]}
+    monkeypatch.setattr(hotels, "_cached_get", fake)
+    req = {"city": "goa", "check_in": "2027-01-25", "check_out": "2027-01-28", "guests": 4, "places": ["colva"]}
+    best = costs.price_offers(hotels._live(req)[0], req)[0]
+    assert best["total"] == 30000 and best["setup"].startswith("2 rooms")
+
+
+def test_conflicting_length_of_stay_is_pointed_out(monkeypatch):
+    from hotelagent import llm
+    s = graph.send({}, "goa near baga beach, 4 people, 8000 a night for 4 days")
+    monkeypatch.setattr(llm, "ask_json",
+                        lambda prompt: {"check_in": "2027-01-25", "check_out": "2027-01-28", "nights": 3})
+    s = graph.send(s, "from 25 january until the 28th of january please")
+    assert "I used 3 nights" in s["request"]["note"]
+
+
+def test_reranking_keeps_every_hotel_already_checked():
+    s = graph.send({}, "Goa, 12-15 Jan, 2 people, budget 30000, close to Baga Beach, flexible budget, balanced")
+    for order in ("price", "rating", "location"):
+        checked = set(s["travel"])
+        s = graph.choose(s, {"label": order, "change": {"priority": order}})
+        compared = {t["arg"] for t in s["tasks"] if t["kind"] == "locate"}
+        assert checked <= compared

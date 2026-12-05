@@ -19,6 +19,12 @@ def checklist(req, missing):
              "budget": lambda v: f"₹{v:,}", "places": lambda v: ", ".join(p.title() for p in v)}
     have = [f"- ✅ {REQUIRED[f].split(' (')[0].split(',')[0]}: {shown[f](req[f])}" for f in REQUIRED if req.get(f)]
     need = [f"- ❌ {REQUIRED[f]}" for f in missing]
+    if req.get("nights") and not req.get("check_out"):
+        have.append(f"- ✅ Length of stay: {req['nights']} nights")
+    if req.get("budget_per_night"):
+        have = [h for h in have if not h.startswith("- ✅ Budget")]
+        total = f" (₹{req['budget']:,} for {req['nights']} nights)" if req.get("budget") else ""
+        have.append(f"- ✅ Budget: ₹{req['budget_per_night']:,} per night{total}")
     parts = (["**What I have:**", *have, ""] if have else []) + ["**Still needed:**", *need, "",
              "You can send them all in one message."]
     return "\n".join(parts)
@@ -28,17 +34,75 @@ AMENITIES = ["wifi", "breakfast", "pool", "parking", "gym", "ac"]
 CITIES = ["goa", "mumbai", "delhi", "jaipur", "bengaluru", "pune", "udaipur", "manali", "hyderabad", "chennai", "dubai", "sharjah"]
 MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 MON = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
-GOA_TOWNS = r"\b(madgaon|margao|panjim|panaji|calangute|candolim|baga|anjuna|palolem|cabo de rama)\b"
+GOA_TOWNS = r"\b(madgaon|margao|panjim|panaji|calangute|candolim|baga|anjuna|palolem|cabo de rama|colva|benaulim)\b"
 DATES = (rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?:\s*(?:-|–|to)\s*\d{{1,2}}(?:st|nd|rd|th)?)?\s*{MON}\b"
          r"|\d{4}-\d{2}-\d{2}")
+
+
+NIGHTLY = r"(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:rs\.?|rupees|inr|bucks)?\s*(?:(?:per|a|each|every|/)\s*(?:night|day)|nightly)"
+STAY = r"(\d+)[\s-]*(?:nights?|days?)\b"
+# words that show the user actually said something about their priorities or how tight money is
+PRIORITY_CUES = (r"(good|great|best|high) (location|rating|review|price)|matter|must|important|priorit|prefer|care|cheap|first|most|closer|no car|without a car|"
+                 r"public transport|metro|best rated|quality")
+TIGHT_CUES = r"tight|flexible|sav(e|ing)|cheap|student|afford|money|splurge|luxur|broke|low.?cost|on a budget"
+
+
+NO_TRANSPORT = (r"(don'?t|do not|dont|no) need (for )?(any )?(public )?transport|own car|by car|self.?driv|"
+                r"(i|we) have (a|our|my) car|rented car|public transport (is )?(not|isn'?t) (needed|important)")
+
+
+def transport_wish(found, text):
+    """Respect 'I have my own car': transport then counts for nothing."""
+    t = text.lower()
+    if re.search(NO_TRANSPORT, t):
+        found["no_transport"] = True
+        if found.get("priority"):
+            rest = [f for f in found["priority"].split(">") if f != "transport"]
+            found["priority"] = ">".join(rest) or "balanced"
+    elif "transport" in str(found.get("priority", "")):
+        found["no_transport"] = False
+    return found
+
+
+def nightly_amount(text):
+    """The amount per night if the message gives one, e.g. '8000 a night' or '5k/night'."""
+    t = re.sub(r"(?<=\d),(?=\d{3})", "", text.lower().replace("₹", " "))
+    m = re.search(NIGHTLY, t)
+    return int(float(m[1]) * (1000 if m[2] else 1)) if m else None
+
+
+def drop_unstated(found, text):
+    """A language model may guess preferences. Keep them only if the message really talks about them."""
+    t = text.lower()
+    if not re.search(PRIORITY_CUES, t):
+        found.pop("priority", None)
+    if not re.search(TIGHT_CUES, t):
+        found.pop("budget_tight", None)
+    return found
+
+
+def stay_and_budget(req, found):
+    """Keep dates, length of stay and nightly budget consistent with each other."""
+    if "budget_per_night" in found:
+        req.pop("budget", None)
+    elif "budget" in found:
+        req.pop("budget_per_night", None)  # a new total replaces an earlier nightly amount
+    start, end = req.get("check_in"), req.get("check_out")
+    if start and req.get("nights") and ("check_out" not in found) and ("nights" in found or not end):
+        end = req["check_out"] = (date.fromisoformat(start) + timedelta(days=req["nights"])).isoformat()
+    if start and end and end > start:
+        req["nights"] = (date.fromisoformat(end) - date.fromisoformat(start)).days
+    if req.get("budget_per_night") and req.get("nights"):
+        req["budget"] = req["budget_per_night"] * req["nights"]
+    return req
 
 
 def places_in(t):
     """Every 'near X and Y' phrase, ignoring dates and amounts typed next to place names."""
     t = re.sub(DATES, ",", t)
     found = []
-    for chunk in re.split(r"\b(?:close to|near(?:by| to)?|next to)\b", t)[1:]:
-        chunk = re.split(r"[.;]|\b(?:under|below|budget|within|need|with|for \d|preferably|balanced|flexible|tight|public transport|rs)\b|\d{3,}"
+    for chunk in re.split(r"\b(?:close to|near(?:by| to)?|next to|visit(?:ing)?)\b", t)[1:]:
+        chunk = re.split(r"[.;]|\b(?:under|below|budget|within|need|with|for \d|preferably|balanced|flexible|tight|public transport|by car|so|rs)\b|\d{3,}"
                          r"|\d+\s*(?:people|persons?|guests?|adults?|nights?|days?)", chunk)[0]
         found += [p.strip(" ,") for p in re.split(r",|\band\b|&", chunk) if p.strip(" ,")]
     return list(dict.fromkeys(found))
@@ -84,12 +148,6 @@ def rules(text, req, asked):
         out["guests"] = 1
     if m := re.search(r"(?:under|below|budget(?: is| of| to)?|maximum|upto|up to|\brs\.?)\s*(?:rs\.?\s*)?(\d+(?:\.\d+)?)(k\b)?(?![\d.])(?!\s*(?:min|km|night|day))", t):
         out["budget"] = int(float(m[1]) * (1000 if m[2] else 1))
-    if m := re.search(r"(\d+)(k\b)?\s*(?:rs\s*|rupees\s*)?(?:per|a|each)\s*night", t):
-        # a nightly amount is for the whole group; turn it into a total once the dates are known
-        first = out.get("check_in") or req.get("check_in")
-        last = out.get("check_out") or req.get("check_out")
-        if first and last:
-            out["budget"] = int(m[1]) * (1000 if m[2] else 1) * (date.fromisoformat(last) - date.fromisoformat(first)).days
     if m := re.search(r"(\d+)\s*rooms?\b", t):
         out["rooms"] = int(m[1])
     if m := re.search(r"within\s*(\d+)\s*min", t):
@@ -114,6 +172,12 @@ def rules(text, req, asked):
         out["priority"] = "location"
     elif re.search(r"rating matters|best rated|quality matters", t):
         out["priority"] = "rating"
+    if "priority" not in out:
+        for sentence in re.split(r"[.;!?\n]", t):
+            if re.search(r"\bmust\b|matters?\b|important|priority|(good|great|best) (location|rating|review)", sentence):
+                if (stated_order := ranking.parse_priority(sentence)) and stated_order != "balanced":
+                    out["priority"] = stated_order
+                    break
     if "priority" not in out and "balanced" in t:
         out["priority"] = "balanced"
     if (stated := parse_tight(t)) is not None and re.search(r"budget|money", t):
@@ -134,7 +198,7 @@ def with_llm(text, req, asked):
         f"Today is {date.today()}. Extract changes to a hotel search from the user message.\n"
         f"Current request: {json.dumps(req)}\nQuestion just asked about field: {asked}\nUser message: {text!r}\n"
         "Return a JSON object with ONLY the fields the message sets or changes: city (lowercase), "
-        "check_in, check_out (YYYY-MM-DD, future), guests (int), rooms (int), budget (total INR int for the whole stay), places (full list, lowercase), "
+        "check_in, check_out (YYYY-MM-DD, future), guests (int), rooms (int), budget (total INR int for the whole stay; omit if the amount is per night), budget_per_night (INR int), nights (int, length of stay), places (full list, lowercase), "
         f"amenities (full resulting list from {AMENITIES}), quiet (bool), max_minutes (int), "
         "priority ('balanced', or factors from location, price, rating, transport joined by '>' most important first, only if the user states a preference), budget_tight (bool), needs (one sentence summarising the traveller's situation). If the user describes their situation, infer priority and budget_tight from it (for example no car means transport matters; a student saving money means a tight budget), but only when the message supports it. Never guess dates, budget amounts or places. Never invent values.")
     if not isinstance(got, dict):
@@ -147,7 +211,8 @@ def problems(req):
         return "check_in", "That check-in date is in the past. What date do you mean?"
     if req.get("check_in") and req.get("check_out") and req["check_out"] <= req["check_in"]:
         return "check_out", "Check-out must be after check-in. When do you check out?"
-    missing = [field for field in REQUIRED if not req.get(field)]
+    known = {"budget": req.get("budget_per_night"), "check_out": req.get("nights")}
+    missing = [field for field in REQUIRED if not req.get(field) and not known.get(field)]
     if missing:
         return missing[0], checklist(req, missing)
     stay = (date.fromisoformat(req["check_out"]) - date.fromisoformat(req["check_in"])).days
@@ -206,6 +271,8 @@ def preference_rules(text, asked):
 
 def preference_question(req):
     """The next question about preferences that is still unanswered, or None."""
+    if req.get("priority") not in (None, "balanced"):
+        return None
     if req.get("budget_tight") is None:
         field, question, options = "budget_tight", BUDGET_QUESTION, BUDGET_OPTIONS
     elif not req.get("priority"):
@@ -232,14 +299,35 @@ def run(state):
             how += f" (Gemini failed: {llm.last_error})"
         if answering:
             found.update(preference_rules(text, asked))
+    if how == "Gemini" and not answering:
+        found = drop_unstated(found, text)
+    if (per_night := nightly_amount(text)) is not None:
+        found["budget_per_night"] = per_night
+        found.pop("budget", None)
+    if m := re.search(STAY, text.lower()):
+        found["nights"] = int(m[1])
     if answering and not short:
         found.setdefault("needs", text)  # keep the user's own words for the recommendation
-    changed = {k for k, v in found.items() if req.get(k) != v}
+    if not re.search(STAY, text.lower()):
+        found.pop("nights", None)  # only trust a length of stay the user actually typed
+    found = transport_wish(found, text)
+    before = dict(req)
     req.update(found)
+    claimed = found.get("nights", before.get("nights"))
+    req = stay_and_budget(req, found)
+    if "check_out" in found and claimed and req.get("nights") and claimed != req["nights"]:
+        req["note"] = (f"You mentioned {claimed} days or nights, but {req['check_in']} to {req['check_out']} "
+                       f"is {req['nights']} nights. I used {req['nights']} nights.")
+    elif {"check_in", "check_out", "nights"} & set(found):
+        req.pop("note", None)
+    changed = {k for k in {*before, *req} if before.get(k) != req.get(k)}
+    if changed & {"places", "city", "check_in", "check_out", "guests", "budget", "max_minutes"}:
+        req.pop("auto_minutes", None)
+        req.pop("limit_note", None)
     trace = log(state, "Intake", f"Parsed with {how}: {found or 'nothing new'}")
     out = {"request": req, "message": ""}
     # invalidate only the cached work this change makes stale
-    if changed & {"city", "check_in", "check_out", "guests"}:
+    if changed & {"city", "check_in", "check_out", "guests", "rooms"}:
         out.update(pool=None, travel={}, reviews={}, excluded=[])
     if changed & {"places", "city"}:
         out.update(pool=None, travel={}, coords={}, transit={})

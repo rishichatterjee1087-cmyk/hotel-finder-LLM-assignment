@@ -22,7 +22,7 @@ def _fetch(query):
         return json.loads(path.read_text(encoding="utf-8"))
     for i, url in enumerate(SERVERS):
         try:
-            reply = requests.post(url, data={"data": query}, headers=maps.UA, timeout=30)
+            reply = requests.post(url, data={"data": query}, headers=maps.UA, timeout=60)
             reply.raise_for_status()
             data = reply.json()
             path.write_text(json.dumps(data), encoding="utf-8")
@@ -100,3 +100,46 @@ def describe(stops):
         parts.append("no rail, metro or tram stop mapped within 5 km")
     return (f"Public transport: {rating(stops)}. " + "; ".join(parts)
             + " (straight-line, OpenStreetMap, no timetables).")
+
+
+BUS_RADIUS, METRO_RADIUS = 2000, 8000  # metres searched around each hotel
+
+
+def _straight_metres(a, b):
+    return round(maps.estimate(a, b)["km"] / 1.35 * 1000)
+
+
+def nearest_stops(points):
+    """{id: (lat, lng)} -> {id: {"bus": (metres, name) or None, "metro": (metres, name) or None}}"""
+    parts = "".join(
+        f'nwr["highway"="bus_stop"](around:{BUS_RADIUS},{lat},{lng});'
+        f'nwr["amenity"="bus_station"](around:{BUS_RADIUS},{lat},{lng});'
+        f'nwr["station"~"^(subway|light_rail)$"](around:{METRO_RADIUS},{lat},{lng});'
+        for lat, lng in points.values())
+    found = {"bus": [], "metro": []}
+    for item in _fetch(f"[out:json][timeout:50];({parts});out center;").get("elements", []):
+        tags, spot = item.get("tags", {}), item.get("center", item)
+        kind = "bus" if tags.get("highway") == "bus_stop" or tags.get("amenity") == "bus_station" else "metro"
+        found[kind].append(([spot["lat"], spot["lon"]], tags.get("name:en") or tags.get("name") or "unnamed stop"))
+    out = {}
+    for key, point in points.items():
+        out[key] = {}
+        for kind, radius in (("bus", BUS_RADIUS), ("metro", METRO_RADIUS)):
+            near = sorted((_straight_metres(point, spot), name) for spot, name in found[kind])
+            out[key][kind] = near[0] if near and near[0][0] <= radius else None
+    return out
+
+
+def stop_lines(info):
+    """Two sentences for the user. A failed lookup is never reported as 'no station'."""
+    if info is None:
+        return ["Nearest bus stop: could not be checked", "Nearest metro station: could not be checked"]
+    lines = []
+    for kind, label, radius in (("bus", "bus stop", BUS_RADIUS), ("metro", "metro station", METRO_RADIUS)):
+        if info[kind]:
+            metres, name = info[kind]
+            distance = f"{metres} m" if metres < 1000 else f"{metres / 1000:.1f} km"
+            lines.append(f"Nearest {label}: {name}, about {distance} (straight line)")
+        else:
+            lines.append(f"Nearest {label}: none mapped within {radius // 1000} km")
+    return lines

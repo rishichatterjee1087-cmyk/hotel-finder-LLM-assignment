@@ -7,7 +7,7 @@ PLACES = {
     "anjuna beach": [15.5736, 73.7410], "fort aguada": [15.4920, 73.7737],
     "candolim beach": [15.5180, 73.7620], "panjim": [15.4909, 73.8278],
     "dabolim airport": [15.3808, 73.8314], "palolem beach": [15.0100, 74.0232],
-    "madgaon": [15.2736, 73.9581], "cabo de rama fort": [15.0886, 73.9199],
+    "madgaon": [15.2736, 73.9581], "colva": [15.2793, 73.9226], "benaulim beach": [15.2600, 73.9230], "cabo de rama fort": [15.0886, 73.9199],
 }
 GOOD = {
     "quiet": "Very quiet at night, we slept really well.",

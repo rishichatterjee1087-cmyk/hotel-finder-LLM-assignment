@@ -1,12 +1,14 @@
 """Planner: owns the task list and its dependencies, and decides what runs next."""
+from .. import ranking
 from ..tools import costs, maps
 
 BATCH = 6
-DEFAULT_MAX_MINUTES = 60  # "close to" needs a limit even if the user gives none
+DEFAULT_MAX_MINUTES = 30
+WIDER_MINUTES = 60  # used only when nothing at all is within the default  # "close to" needs a limit even if the user gives none
 
 
 def limit(req):
-    return req.get("max_minutes") or DEFAULT_MAX_MINUTES
+    return req.get("max_minutes") or req.get("auto_minutes") or DEFAULT_MAX_MINUTES
 
 
 def task(kind, arg=None, deps=()):
@@ -51,15 +53,21 @@ def distance(state, hotel):
 
 
 def eligible(state):
-    """Hotels worth examining: they pass the filters that are cheap to check. Nearest first."""
+    """Hotels worth examining, most promising first: the two nearest, then by estimated score."""
     req, out = state["request"], []
     for h in state.get("pool") or []:
         if h["id"] in state.get("excluded", []):
             continue
         best = costs.price_offers(h, req)[0]
-        if best["total"] <= req["budget"] and set(req.get("amenities", [])) <= amenities(h):
-            out.append((distance(state, h), best["total"], h["id"]))
-    return [row[-1] for row in sorted(out)]
+        if best["total"] <= req["budget"]:  # missing amenities are flagged later, never filtered
+            km = distance(state, h) / max(1, len(req["places"]))
+            # estimate from search data alone (no extra requests): drive time at about 25 km/h
+            guess, _ = ranking.score(req, best["total"], {"all": {"minutes": km / 25 * 60}}, h["rating"], None, 0,
+                                     len(set(req.get("amenities", [])) - amenities(h)))
+            out.append((km, -guess, best["total"], h["id"]))
+    nearest = sorted(out)[:2]
+    rest = sorted((row for row in out if row not in nearest), key=lambda row: row[1:])
+    return [row[-1] for row in nearest + rest]
 
 
 def run(state):
@@ -73,7 +81,9 @@ def run(state):
     by_id = {t["id"]: t for t in tasks}
     # once search is done, expand the plan with the first batch of hotels
     if by_id["search"]["status"] == "done" and not any(t["kind"] == "locate" for t in tasks):
-        ids = eligible(state)[:BATCH]
+        ranked = eligible(state)
+        earlier = [i for i in ranked if i in state.get("travel", {})]  # already checked: never drop them
+        ids = list(dict.fromkeys(ranked[:BATCH] + earlier))
         if ids:
             add_batch(tasks, ids)
             by_id = {t["id"]: t for t in tasks}

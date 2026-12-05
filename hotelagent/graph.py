@@ -24,6 +24,7 @@ class State(TypedDict, total=False):
     transit: dict
     nearby: list
     advice: str
+    stops: dict
     reviews: dict
     results: list
     rejected: list
@@ -48,7 +49,8 @@ def build():
     g = StateGraph(State)
     for name, node in [("intake", intake.run), ("planner", planner.run), ("search", search.run),
                        ("location", location.run), ("review", review.run), ("critic", critic.run),
-                       ("advisor", advisor.run), ("finalise", finalise)]:
+                       ("advisor", advisor.run), ("stations", location.station_distances),
+                       ("finalise", finalise)]:
         g.add_node(name, node)
     g.add_conditional_edges(START, lambda s: s["action"],
                             {"message": "intake", "replan": "planner", "approve": "finalise"})
@@ -58,8 +60,9 @@ def build():
                             [*route.values(), END])
     for name in ("search", "location", "review"):
         g.add_conditional_edges(name, lambda s: "planner" if s["status"] == "running" else END, ["planner", END])
-    g.add_conditional_edges("critic", lambda s: {"running": "planner", "need_approval": "advisor"}.get(s["status"], END),
-                            ["planner", "advisor", END])
+    g.add_conditional_edges("critic", lambda s: {"running": "planner", "planning": "planner", "need_approval": "stations"}.get(s["status"], END),
+                            ["planner", "stations", END])
+    g.add_edge("stations", "advisor")
     g.add_edge("advisor", END)
     g.add_edge("finalise", END)
     return g.compile()

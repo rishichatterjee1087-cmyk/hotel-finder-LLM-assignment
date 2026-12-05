@@ -1,4 +1,4 @@
-# Agentic hotel finder
+# StayScout: agentic hotel finder
 
 Tell it where you want to stay, your dates, budget and the places you want to be near.
 It plans the work, searches hotels, measures travel times, checks reviews against listing claims,
@@ -35,7 +35,8 @@ Tests (offline): `.venv\Scripts\python.exe -m pytest -q`
 |---|---|---|
 | Hotels and prices | synthetic data in `data/` | SerpApi Google Hotels and Reviews |
 | Travel time | straight-line estimate | OpenStreetMap/OSRM (tried live), Google Places and Routes (not yet tried) |
-| Public transport | not available | Google Hotels listing data, OpenStreetMap Overpass as backup |
+| Nearest bus and metro | not available | OpenStreetMap Overpass (straight-line distance) |
+| Photos | none (fictional hotels) | from Google Hotels listings |
 | Understanding requests | Gemini if a key is set, else rules | Gemini, with rules as backup |
 | Retrieval embeddings | Gemini if a key is set, else hashed words, in ChromaDB | same |
 
@@ -47,19 +48,23 @@ All sample hotels, reviews and booking sites are fictional.
                          |
           stops to ask you: missing info, priorities, trade-off, or approval -> PDF
 
-- **Planner** keeps a task list with dependencies, examines the nearest hotels first and reuses cached results.
+- **Planner** keeps a task list with dependencies, checks the most promising hotels first and never drops one already checked.
 - **Critic** rejects unsuitable hotels, sends the plan back for more candidates, or proposes trade-offs.
 - **Advisor** writes a recommendation from the shortlist facts.
 - **Tools:** hotel search, maps, public transport, price calculator, PDF export (only after approval).
 - **RAG:** descriptions, policies and reviews are indexed per hotel; findings cite chunk ids.
-- **Ranking:** location, price, rating, transport and review complaints; weights in `hotelagent/ranking.py`.
+- **Ranking:** location (always at least 35%), price, rating and transport, with penalties for review complaints,
+  missing requested features and ratings below 3.5. See `hotelagent/ranking.py`.
+- **Distance:** hotels within 30 minutes' drive; widened to 60 only if nothing qualifies.
+- **Groups:** live prices compare one booking for everyone with separate two-person rooms.
 
 ## Known limitations
 
 - The offline parser only handles common phrasings.
-- Rooms are assumed to hold 2 guests unless you say otherwise.
+- Room availability and capacity are not confirmed; check the booking page.
+- Only the first page of each hotel search is read, and about 10 hotels are checked in detail.
 - Sample mode covers Goa only.
-- Live transport is mostly judged by public transport time to the airport, not to your places.
+- Transport points mostly use listing data on travel time to the airport, not to your places.
 - Prices are only those the data source returns, may exclude taxes, and can change.
 
 ## Acknowledgements

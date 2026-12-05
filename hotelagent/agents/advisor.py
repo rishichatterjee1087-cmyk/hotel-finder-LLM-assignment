@@ -9,12 +9,12 @@ def facts(state):
     req = state["request"]
     return {"what_the_user_said_about_their_needs": req.get("needs", ""),
             "budget_total_inr": req["budget"],
-            "weights": ranking.weights(req.get("priority"), req.get("budget_tight")),
+            "weights": ranking.weights(req.get("priority"), req.get("budget_tight"), req.get("no_transport")),
             "ranked_hotels": [{
                 "rank": i, "name": r["name"], "total_inr": r["best"]["total"], "site": r["best"]["site"],
                 "guest_rating": r["rating"], "score": r["score"],
                 "drive_minutes": {p: t["minutes"] for p, t in r["travel"].items()},
-                "transport": r["transport"], "warnings": r["warnings"][:4],
+                "public_transport": r.get("stop_lines", []), "warnings": r["warnings"][:4],
             } for i, r in enumerate(state["results"], 1)]}
 
 

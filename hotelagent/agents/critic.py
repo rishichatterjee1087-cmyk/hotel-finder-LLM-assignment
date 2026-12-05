@@ -5,7 +5,7 @@ from . import planner
 from .common import finish
 
 WANTED = 5
-MAX_EXAMINED = 12  # protects the search quota
+MAX_EXAMINED = 10  # protects the search quota
 RIGHT_BY_KM = 7    # estimated road distance that counts as "right by" a requested place
 MAX_PINNED = 3
 
@@ -27,8 +27,6 @@ def assess(state):
             reasons.append("you removed it")
         if offers[0]["total"] > req["budget"]:
             reasons.append(f"cheapest total ₹{offers[0]['total']} is over budget")
-        if not set(req.get("amenities", [])) <= planner.amenities(hotel):
-            reasons.append("missing a required amenity")
         if worst > planner.limit(req):
             whose = "your" if req.get("max_minutes") else "the default"
             reasons.append(f"{worst} min away, over {whose} {planner.limit(req)} min limit")
@@ -38,14 +36,23 @@ def assess(state):
         if not analysis["review_count"] and not reasons:
             warnings.append("no review text available, so claims are unverified")
         warnings += [f"{c['topic']} complaint [{c['ref']}]" for c in analysis["complaints"]]
+        if offers[0].get("covers_party") and req["guests"] > 2:
+            warnings.insert(0, f"price assumes {offers[0].get('setup', 'one booking')}, so confirm that is available")
         if offers[0].get("refundable") is False:
             warnings.append("cheapest rate is non-refundable")
         if offers[0].get("taxes_included") is None:
             warnings.append("tax inclusion unknown, so check the booking page")
         stops = state.get("transit", {}).get(hid)
+        absent = sorted(set(req.get("amenities", [])) - planner.amenities(hotel))
+        if absent:
+            warnings.insert(0, f"**You asked for {', '.join(absent)}, but the listing doesn't show it**")
         points, breakdown = ranking.score(req, offers[0]["total"], travel, hotel["rating"], stops,
-                                          len(analysis["complaints"]))
-        row = {"id": hid, "name": hotel["name"], "rating": hotel["rating"], "best": offers[0], "offers": offers,
+                                          len(analysis["complaints"]), len(absent))
+        features = {a: a in planner.amenities(hotel) for a in req.get("amenities", [])}
+        if req.get("quiet"):
+            features["quiet (no repeated noise complaints found)"] = len(noise) < 2 and bool(analysis["review_count"])
+        stay = costs.nights(req)
+        row = {"images": hotel.get("images", []), "features": features, "nights": stay, "per_night": round(offers[0]["total"] / stay), "id": hid, "name": hotel["name"], "rating": hotel["rating"], "best": offers[0], "offers": offers,
                "travel": travel, "warnings": warnings,
                "transport": transit.describe(state["transit"][hid]) if state.get("transit", {}).get(hid) else
                "Public transport: not available (sample mode or lookup failed).", "reasons": reasons, "score": points, "breakdown": breakdown,
@@ -57,17 +64,10 @@ def assess(state):
 def relaxations(state, rejected):
     """Trade-offs computed from the data, for the user to choose from."""
     req, options = state["request"], []
-    wanted = set(req.get("amenities", []))
     pool = [h for h in state.get("pool") or [] if h["id"] not in state.get("excluded", [])]
-    price = {h["id"]: costs.price_offers(h, req)[0]["total"] for h in pool}
-    over = [price[h["id"]] for h in pool if wanted <= planner.amenities(h) and price[h["id"]] > req["budget"]]
+    over = [total for h in pool if (total := costs.price_offers(h, req)[0]["total"]) > req["budget"]]
     if over:
         options.append({"label": f"Raise budget to ₹{min(over)}", "change": {"budget": min(over)}})
-    for a in sorted(wanted):
-        gain = sum(1 for h in pool if wanted - {a} <= planner.amenities(h)
-                   and a not in planner.amenities(h) and price[h["id"]] <= req["budget"])
-        if gain:
-            options.append({"label": f"Drop '{a}' ({gain} more hotel(s))", "change": {"amenities": sorted(wanted - {a})}})
     times = [max(v["minutes"] for v in r["travel"].values()) for r in rejected]
     times = [m for m in times if m > planner.limit(req)]
     if times:
@@ -100,12 +100,15 @@ def nearby_excluded(state):
         return out
     for h in sorted(state.get("pool") or [], key=lambda h: planner.distance(state, h)):
         total = costs.price_offers(h, req)[0]["total"]
-        missing = sorted(set(req.get("amenities", [])) - planner.amenities(h))
-        reasons = ([f"₹{total:,} total, over your ₹{req['budget']:,} budget"] if total > req["budget"] else []) + (
-            [f"listing doesn't show: {', '.join(missing)}"] if missing else [])
+        stay = costs.nights(req)
+        reasons = [f"₹{round(total / stay):,} per night, ₹{total:,} for {stay} nights, over your ₹{req['budget']:,} budget"
+                   ] if total > req["budget"] else []
         if reasons:
             km = {p: maps.estimate([h["lat"], h["lng"]], c)["km"] for p, c in state["coords"].items() if p in req["places"]}
-            out.append({"name": h["name"], "reasons": reasons, "km": km})
+            best = costs.price_offers(h, req)[0]
+            out.append({"name": h["name"], "reasons": reasons, "km": km, "rating": h["rating"],
+                        "per_night": round(total / stay), "total": total, "over": total - req["budget"],
+                        "link": best["link"], "images": h.get("images", [])[:1]})
     close = [n for n in out if min(n["km"].values()) <= RIGHT_BY_KM]
     return out[:max(5, len(close))]  # never hide one that is right by a requested place
 
@@ -124,6 +127,14 @@ def run(state):
         planner.add_batch(tasks, more)
         return {**base, "tasks": tasks, "trace": trace + [{"agent": "Critic", "message": f"Only {len(passed)} acceptable hotel(s). Sending the plan back to examine {len(more)} more."}]}
     base["tasks"] = finish(state, f"{len(passed)} passed, {len(rejected)} rejected")
+    req = state["request"]
+    too_far = any(max(v["minutes"] for v in r["travel"].values()) <= planner.WIDER_MINUTES for r in rejected
+                  if any("min away" in x for x in r["reasons"]))
+    if not passed and too_far and not req.get("max_minutes") and not req.get("auto_minutes"):
+        note = (f"Nothing suitable is within {planner.DEFAULT_MAX_MINUTES} minutes, so I widened the search "
+                f"to {planner.WIDER_MINUTES} minutes.")
+        return {"request": {**req, "auto_minutes": planner.WIDER_MINUTES, "limit_note": note}, "status": "planning",
+                "trace": trace + [{"agent": "Critic", "message": note}]}
     if not passed:
         options = relaxations(state, rejected)
         return {**base, "status": "need_choice", "options": options,

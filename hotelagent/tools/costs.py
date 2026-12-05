@@ -13,6 +13,8 @@ def rooms(req):
 
 
 def price_offers(hotel, req):
-    priced = [{**o, "total": round(o["per_night"] * nights(req) * rooms(req) * (1 + o["tax_percent"] / 100))}
+    # live rates are searched for the whole party, so multiplying by rooms would count guests twice
+    priced = [{**o, "total": round(o["per_night"] * nights(req) * (1 if o.get("covers_party") else rooms(req))
+                                  * (1 + o["tax_percent"] / 100))}
               for o in hotel["offers"]]
     return sorted(priced, key=lambda o: o["total"])
