@@ -403,7 +403,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.73,
+    "seconds": 0.65,
     "new_trace": [
      {
       "agent": "Intake",
@@ -585,7 +585,8 @@
      ],
      "check_in": "2027-01-12",
      "check_out": "2027-01-15",
-     "nights": 3
+     "nights": 3,
+     "stated_nights": 3
     },
     "advice": "",
     "results": [],
@@ -644,6 +645,7 @@
      "check_in": "2027-01-12",
      "check_out": "2027-01-15",
      "nights": 3,
+     "stated_nights": 3,
      "guests": 2
     },
     "advice": "",
@@ -714,6 +716,7 @@
      "check_in": "2027-01-12",
      "check_out": "2027-01-15",
      "nights": 3,
+     "stated_nights": 3,
      "guests": 2,
      "budget": 15000
     },
@@ -790,6 +793,7 @@
      "check_in": "2027-01-12",
      "check_out": "2027-01-15",
      "nights": 3,
+     "stated_nights": 3,
      "guests": 2,
      "budget": 15000,
      "budget_tight": true,
@@ -1207,7 +1211,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.33,
+    "seconds": 0.31,
     "new_trace": [
      {
       "agent": "Intake",
@@ -1687,7 +1691,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.32,
+    "seconds": 0.31,
     "new_trace": [
      {
       "agent": "Intake",
@@ -2227,8 +2231,7 @@
      "quiet": true,
      "priority": "balanced",
      "budget_tight": false,
-     "nights": 5,
-     "note": "You mentioned 3 days or nights, but 2027-01-12 to 2027-01-17 is 5 nights. I used 5 nights."
+     "nights": 5
     },
     "advice": "**My recommendation: Fort View Inn** at ₹13,775, about 12 min drive. It scored highest (70.4/100) for what you told me matters.\n- **To save money:** Hibiscus Courtyard, ₹9,700 (₹4,075 less).",
     "results": [
@@ -2690,7 +2693,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.33,
+    "seconds": 0.32,
     "new_trace": [
      {
       "agent": "Intake",
@@ -3887,7 +3890,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.33,
+    "seconds": 0.32,
     "new_trace": [
      {
       "agent": "You",
@@ -4387,7 +4390,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.31,
+    "seconds": 0.32,
     "new_trace": [
      {
       "agent": "Intake",
@@ -4911,7 +4914,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.34,
+    "seconds": 0.31,
     "new_trace": [
      {
       "agent": "Intake",
@@ -5659,7 +5662,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.34,
+    "seconds": 0.3,
     "new_trace": [
      {
       "agent": "Intake",
@@ -6218,7 +6221,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.34,
+    "seconds": 0.31,
     "new_trace": [
      {
       "agent": "Intake",
@@ -6735,7 +6738,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.06,
+    "seconds": 0.05,
     "new_trace": [
      {
       "agent": "You",
@@ -7626,7 +7629,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.31,
+    "seconds": 0.28,
     "new_trace": [
      {
       "agent": "Intake",
@@ -8108,7 +8111,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.3,
+    "seconds": 0.27,
     "new_trace": [
      {
       "agent": "Intake",
@@ -8605,7 +8608,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.3,
+    "seconds": 0.27,
     "new_trace": [
      {
       "agent": "Intake",
@@ -8754,6 +8757,7 @@
      "check_in": "2027-01-12",
      "check_out": "2027-01-16",
      "nights": 4,
+     "stated_nights": 4,
      "budget": 32000,
      "auto_minutes": 60,
      "limit_note": "Nothing suitable is within 30 minutes, so I widened the search to 60 minutes."
@@ -8843,40 +8847,7 @@
       ]
      }
     ],
-    "nearby": [
-     {
-      "name": "Coral Crest Resort",
-      "reasons": [
-       "₹11,066 per night, ₹44,262 for 4 nights, over your ₹32,000 budget"
-      ],
-      "km": {
-       "colva": 42.4,
-       "benaulim beach": 44.9
-      },
-      "rating": 4.7,
-      "per_night": 11066,
-      "total": 44262,
-      "over": 12262,
-      "link": "https://example.com/mockbookings/h7",
-      "images": []
-     },
-     {
-      "name": "Dune Whisper Villas",
-      "reasons": [
-       "₹8,257 per night, ₹33,027 for 4 nights, over your ₹32,000 budget"
-      ],
-      "km": {
-       "colva": 51.3,
-       "benaulim beach": 53.9
-      },
-      "rating": 4.4,
-      "per_night": 8257,
-      "total": 33027,
-      "over": 1027,
-      "link": "https://example.com/sampletrips/h11",
-      "images": []
-     }
-    ],
+    "nearby": [],
     "tasks": [
      {
       "id": "search",
@@ -9300,7 +9271,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.1,
+    "seconds": 0.07,
     "new_trace": [
      {
       "agent": "Intake",
@@ -9506,6 +9477,7 @@
      "budget_per_night": 8000,
      "nights": 4,
      "no_transport": true,
+     "stated_nights": 4,
      "budget": 32000
     },
     "advice": "",
@@ -9551,6 +9523,7 @@
      "budget_per_night": 8000,
      "nights": 3,
      "no_transport": true,
+     "stated_nights": 4,
      "budget": 24000,
      "check_in": "2027-01-25",
      "check_out": "2027-01-28",
@@ -9949,7 +9922,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.31,
+    "seconds": 0.21,
     "new_trace": [
      {
       "agent": "Intake",
@@ -10543,7 +10516,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.11,
+    "seconds": 0.08,
     "new_trace": [
      {
       "agent": "Intake",
@@ -11106,7 +11079,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.31,
+    "seconds": 0.21,
     "new_trace": [
      {
       "agent": "Intake",
@@ -12110,7 +12083,7 @@
       "message": "Wrote a recommendation using computed values."
      }
     ],
-    "seconds": 0.1,
+    "seconds": 0.08,
     "new_trace": [
      {
       "agent": "You",
@@ -12841,18 +12814,37 @@
   "car": [
    {
     "text": "we have our own car",
+    "expected": true,
     "transport_zeroed": true
    },
    {
     "text": "I do not have a car",
+    "expected": false,
     "transport_zeroed": false
    },
    {
     "text": "i don't have my own car",
-    "transport_zeroed": true
+    "expected": false,
+    "transport_zeroed": false
    },
    {
     "text": "we are not travelling by car",
+    "expected": false,
+    "transport_zeroed": false
+   },
+   {
+    "text": "we don't need wifi. we have our own car",
+    "expected": true,
+    "transport_zeroed": true
+   },
+   {
+    "text": "we don't need breakfast but we have our own car",
+    "expected": true,
+    "transport_zeroed": true
+   },
+   {
+    "text": "no problem with money and we have our own car",
+    "expected": true,
     "transport_zeroed": true
    }
   ]

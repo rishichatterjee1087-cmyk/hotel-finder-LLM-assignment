@@ -186,9 +186,12 @@ def preference_probe():
                  "I would love to be within walking distance of the beach"]:
         got = intake.drop_unstated({"priority": "transport", "budget_tight": True}, text)
         kept.append({"text": text, "priority_kept": "priority" in got, "tight_kept": "budget_tight" in got})
-    car = [{"text": t, "transport_zeroed": bool(intake.transport_wish({}, t).get("no_transport"))}
-           for t in ["we have our own car", "I do not have a car", "i don't have my own car",
-                     "we are not travelling by car"]]
+    car = [{"text": t, "expected": want, "transport_zeroed": bool(intake.transport_wish({}, t).get("no_transport"))}
+           for t, want in [("we have our own car", True), ("I do not have a car", False),
+                           ("i don't have my own car", False), ("we are not travelling by car", False),
+                           ("we don't need wifi. we have our own car", True),
+                           ("we don't need breakfast but we have our own car", True),
+                           ("no problem with money and we have our own car", True)]]
     return {"kept": kept, "car": car}
 
 

@@ -13,7 +13,7 @@
     "amenities": [
      "wifi"
     ],
-    "needs": "The traveler is looking for a hotel near Dubai Academic City that offers WiFi."
+    "needs": "The traveler is looking for a hotel near Dubai Academic City that offers Wi-Fi."
    },
    "advice": "",
    "results": [],
@@ -23,18 +23,18 @@
    "trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers WiFi.'}"
+     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers Wi-Fi.'}"
     },
     {
      "agent": "Intake",
      "message": "Needs clarification: **What I have:**\n- ✅ Places you want to be close to: Dubai Academic City\n\n**Still needed:**\n- ❌ City\n- ❌ Check-in date (e.g. 12 Jan)\n- ❌ Check-out date, or number of nights\n- ❌ Number of guests\n- ❌ Budget in rupees (total, or an amount per night)\n\nYou can send them all in one message."
     }
    ],
-   "seconds": 11.32,
+   "seconds": 8.96,
    "new_trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers WiFi.'}"
+     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers Wi-Fi.'}"
     },
     {
      "agent": "Intake",
@@ -58,7 +58,7 @@
     "amenities": [
      "wifi"
     ],
-    "needs": "The traveler is looking for a budget-friendly hotel for 2 people near Dubai Academic City with WiFi for one night on 27-28 Jan.",
+    "needs": "The traveler is looking for a hotel in Dubai for 2 people from January 27-28, 2027, with a budget of 13000 INR.",
     "city": "dubai",
     "check_in": "2027-01-27",
     "check_out": "2027-01-28",
@@ -74,7 +74,7 @@
    "trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers WiFi.'}"
+     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers Wi-Fi.'}"
     },
     {
      "agent": "Intake",
@@ -82,18 +82,18 @@
     },
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'city': 'dubai', 'check_in': '2027-01-27', 'check_out': '2027-01-28', 'guests': 2, 'budget': 13000, 'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a budget-friendly hotel for 2 people near Dubai Academic City with WiFi for one night on 27-28 Jan.'}"
+     "message": "Parsed with Gemini: {'city': 'dubai', 'check_in': '2027-01-27', 'check_out': '2027-01-28', 'guests': 2, 'budget': 13000, 'needs': 'The traveler is looking for a hotel in Dubai for 2 people from January 27-28, 2027, with a budget of 13000 INR.'}"
     },
     {
      "agent": "Intake",
      "message": "Asking before ranking: I rank hotels on five things:\n- **Location:** drive time to your places\n- **Price:** how far under budget it is\n- **Rating:** guest rating\n- **Public transport:** how well connected it is\n- **Complaints:** problems found in reviews (these lower the score)\n\n**Tell me about your trip and what matters most to you**, in your own words. For example: *'I'm a student with no car and money is tight'*.\n\nOr just answer: is your budget tight?"
     }
    ],
-   "seconds": 9.08,
+   "seconds": 7.67,
    "new_trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'city': 'dubai', 'check_in': '2027-01-27', 'check_out': '2027-01-28', 'guests': 2, 'budget': 13000, 'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a budget-friendly hotel for 2 people near Dubai Academic City with WiFi for one night on 27-28 Jan.'}"
+     "message": "Parsed with Gemini: {'city': 'dubai', 'check_in': '2027-01-27', 'check_out': '2027-01-28', 'guests': 2, 'budget': 13000, 'needs': 'The traveler is looking for a hotel in Dubai for 2 people from January 27-28, 2027, with a budget of 13000 INR.'}"
     },
     {
      "agent": "Intake",
@@ -114,24 +114,24 @@
     "amenities": [
      "wifi"
     ],
-    "needs": "The traveler is a student visiting a university in Dubai Academic City without a car, looking for a budget-friendly and accessible place to save money.",
+    "needs": "The traveler is a student visiting a university in Dubai with no car, looking to save money.",
     "city": "dubai",
     "check_in": "2027-01-27",
     "check_out": "2027-01-28",
     "guests": 2,
     "budget": 13000,
     "nights": 1,
-    "priority": "price>transport",
+    "priority": "price>transport>location>rating",
     "budget_tight": true,
     "no_transport": false
    },
-   "advice": "* **Recommendation:** Dream International City Homes (Rank 1).\n* **Why it fits:** It is budget-friendly at 3499 INR (well under your 13000 INR budget) and fits your needs to save money.\n* **Alternatives & Trade-offs:** \n  * Pyramisa Hotel Apartments (Rank 2): Closer (12 mins to Dubai Academic City vs 17 mins), but more expensive at 6666 INR.\n  * Sun And Sands Plaza Hotel (Rank 3): Priced at 5720 INR, but further away (27 mins drive) and lower guest rating (3.7 vs 4.3).\n* **Check Before Booking:** \n  * Nearest bus stop and metro station could not be checked.\n  * The listing doesn't show wifi.\n  * Tax inclusion is unknown.\n  * No review text is available.",
+   "advice": "- **Top Recommendation:** Dream International City Homes.\n- **Why it fits:** It fits your student budget at 3,499 INR total, well under your 13,000 INR limit, and has a high guest rating of 4.3.\n- **Alternatives & Trade-offs:** \n  - Pyramisa Hotel Apartments: Closer to Dubai Academic City (12 min vs 17 min drive), but more expensive at 6,666 INR.\n  - Zain International Hotel: Costs 4,243 INR, but has a lower rating of 3.3 and noise complaints.\n- **Check Before Booking:** \n  - The listing does not show wifi.\n  - Tax inclusion is unknown, so check the booking page.",
    "results": [
     {
      "name": "Dream International City Homes",
      "total": 3499,
      "site": "Google Hotels",
-     "score": 62.9,
+     "score": 62.5,
      "transport": "Public transport: Fair. 52 min to Dubai International Airport by public transport (Google Hotels listing data).",
      "travel": {
       "dubai academic city": 17
@@ -157,7 +157,7 @@
      "name": "Pyramisa Hotel Apartments",
      "total": 6666,
      "site": "Google Hotels",
-     "score": 62.8,
+     "score": 62.4,
      "transport": "Public transport: Fair. 73 min to Dubai International Airport by public transport (Google Hotels listing data).",
      "travel": {
       "dubai academic city": 12
@@ -182,7 +182,7 @@
      "name": "Sun And Sands Plaza Hotel",
      "total": 5720,
      "site": "Google Hotels",
-     "score": 59.3,
+     "score": 60.0,
      "transport": "Public transport: Good. walkable: Baniyas Square Station (2 min walk); 19 min to Dubai International Airport by public transport (Google Hotels listing data).",
      "travel": {
       "dubai academic city": 27
@@ -207,7 +207,7 @@
      "name": "Zain International Hotel",
      "total": 4243,
      "site": "Booking.com",
-     "score": 56.0,
+     "score": 56.7,
      "transport": "Public transport: Good. 18 min to Dubai International Airport by public transport (Google Hotels listing data).",
      "travel": {
       "dubai academic city": 25
@@ -232,12 +232,15 @@
      "name": "Comfort Inn Hotel",
      "total": 4585,
      "site": "Agoda",
-     "score": 47.8,
+     "score": 48.4,
      "transport": "Public transport: Good. walkable: Union Metro Bus Stop 1-1 (3 min walk); 16 min to Dubai International Airport by public transport (Google Hotels listing data).",
      "travel": {
       "dubai academic city": 26
      },
      "warnings": [
+      "cleanliness complaint [Comfort Inn Hotel#review8]",
+      "wifi complaint [Comfort Inn Hotel#review7]",
+      "cleanliness complaint [Comfort Inn Hotel#review6]",
       "noise complaint [Comfort Inn Hotel#review5]",
       "refunds complaint [Comfort Inn Hotel#review3]",
       "wifi complaint [Comfort Inn Hotel#review9]",
@@ -259,7 +262,7 @@
      "name": "VOGO GRAND HOTEL DUBAI",
      "total": 11962,
      "site": "Google Hotels",
-     "score": 39.2,
+     "score": 38.4,
      "transport": "Public transport: Weak. 99 min to Dubai International Airport by public transport (Google Hotels listing data).",
      "travel": {
       "dubai academic city": 13
@@ -323,74 +326,6 @@
      "link": "https://mena.premierinn.com/en/hotel-directory/dubai/dubai-silicon-oasis-hotel/?utm_source=google&utm_medium=organic&utm_campaign=Google_Business_Profile_website_URL",
      "images": [
       "https://lh3.googleusercontent.com/grass-cs/AABkmLelZ1Aunnq_w5WJd_cjF3iH6vCaa79qtP-qk8TgYUUPpU6qsghyarNzz89zpK3TcnHB5QCOiozrOGqcG0wqfmr7yklhUOHSP3q8wQow2iyCX6UCQ8AGSfmU5goLYO18ms8n7TLW=s287-w287-h192-n-k-no-v1"
-     ]
-    },
-    {
-     "name": "The Meydan Hotel",
-     "reasons": [
-      "₹18,912 per night, ₹18,912 for 1 nights, over your ₹13,000 budget"
-     ],
-     "km": {
-      "dubai academic city": 13.9
-     },
-     "rating": 4.5,
-     "per_night": 18912,
-     "total": 18912,
-     "over": 5912,
-     "link": "https://www.themeydanhotel.com/?utm_medium=organic-search&utm_source=gbp&utm_campaign=gbp_2026_y_tmh_pri-mkt_wt__res__kz&utm_content=__&utm_term=listing-hotel&utm_id=pt4eyl",
-     "images": [
-      "https://lh3.googleusercontent.com/grass-cs/AABkmLeQTrOpVTDGrgq38gg-0Hp9H94htPD98bMbgdOQ10gnQ4Gjf2espN2aBNMS5bBC69Uv2Qq9mVRM_9Bn4ViU8WEcsGEa5-p0cE3mCKKRLmVsRxNwa66kSvcemfmyVO5J6pKIgeWx8_ky1Vwb=s287-w287-h192-n-k-no-v1"
-     ]
-    },
-    {
-     "name": "Vida Creek Harbour",
-     "reasons": [
-      "₹13,106 per night, ₹13,106 for 1 nights, over your ₹13,000 budget"
-     ],
-     "km": {
-      "dubai academic city": 16.2
-     },
-     "rating": 4.8,
-     "per_night": 13106,
-     "total": 13106,
-     "over": 106,
-     "link": "https://www.vidahotels.com/en/vida-creek-harbour/",
-     "images": [
-      "https://lh3.googleusercontent.com/grass-cs/AABkmLeYQgp1XvLTGXr-Ic9uE24rqx8lKKqhE9ZM5VMB3K7O3m0BGeUA002uWucAdGDzta-BNYkPEuWhMdG8F9axUiQb3jj2im3t692cDUWEaKJeEXErszPSiiLb5Ud6gibfR9WdPYxP=s287-w287-h192-n-k-no-v1"
-     ]
-    },
-    {
-     "name": "Paramount hotel Dubai",
-     "reasons": [
-      "₹18,250 per night, ₹18,250 for 1 nights, over your ₹13,000 budget"
-     ],
-     "km": {
-      "dubai academic city": 17.7
-     },
-     "rating": 4.7,
-     "per_night": 18250,
-     "total": 18250,
-     "over": 5250,
-     "link": "https://www.paramounthotelsdubai.com/dubai?utm_source=google&utm_medium=business_listing&utm_campaign=googlebusinessprofile",
-     "images": [
-      "https://lh3.googleusercontent.com/grass-cs/AABkmLeBb8dul9gRbxT4fTBClPy40x4z7BwsMs7Iqghb7-tIpeTMrcmWD5vnlYSG28-4MLPFNmSEZg5Yafu0_LNLe9acq5wGr1tbinBZE6oznzorWfVAyrG7VRP9D28aDhPoZj0BX73E_w=s287-w287-h192-n-k-no-v1"
-     ]
-    },
-    {
-     "name": "Millennium Central Downtown - Dubai",
-     "reasons": [
-      "₹13,005 per night, ₹13,005 for 1 nights, over your ₹13,000 budget"
-     ],
-     "km": {
-      "dubai academic city": 18.9
-     },
-     "rating": 4.3,
-     "per_night": 13005,
-     "total": 13005,
-     "over": 5,
-     "link": "https://www.millenniumhotels.com/en/dubai/millennium-central-downtown/",
-     "images": [
-      "https://lh3.googleusercontent.com/grass-cs/AABkmLfCHee0JsRoONsTRzbCyWpi48Ob2kKbgrlCEsO3pFWYf-rpAh-sQrlXwao-FFt4mh_r2el17s_mqQxet0k7S30C0yFbsz5k9I_zAMehmalgNnhvK3m89RmjVroZQ2Ukpynuwfp_OKN2NAYx=s287-w287-h192-n-k-no-v1"
      ]
     }
    ],
@@ -541,7 +476,7 @@
       "locate:s8299d26f"
      ],
      "status": "done",
-     "note": "3 complaint(s)"
+     "note": "6 complaint(s)"
     },
     {
      "id": "locate:sd7496f81",
@@ -626,7 +561,7 @@
    "trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers WiFi.'}"
+     "message": "Parsed with Gemini: {'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a hotel near Dubai Academic City that offers Wi-Fi.'}"
     },
     {
      "agent": "Intake",
@@ -634,7 +569,7 @@
     },
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'city': 'dubai', 'check_in': '2027-01-27', 'check_out': '2027-01-28', 'guests': 2, 'budget': 13000, 'places': ['dubai academic city'], 'amenities': ['wifi'], 'needs': 'The traveler is looking for a budget-friendly hotel for 2 people near Dubai Academic City with WiFi for one night on 27-28 Jan.'}"
+     "message": "Parsed with Gemini: {'city': 'dubai', 'check_in': '2027-01-27', 'check_out': '2027-01-28', 'guests': 2, 'budget': 13000, 'needs': 'The traveler is looking for a hotel in Dubai for 2 people from January 27-28, 2027, with a budget of 13000 INR.'}"
     },
     {
      "agent": "Intake",
@@ -642,7 +577,7 @@
     },
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'priority': 'price>transport', 'budget_tight': True, 'needs': 'The traveler is a student visiting a university in Dubai Academic City without a car, looking for a budget-friendly and accessible place to save money.', 'no_transport': False}"
+     "message": "Parsed with Gemini: {'priority': 'price>transport>location>rating', 'budget_tight': True, 'needs': 'The traveler is a student visiting a university in Dubai with no car, looking to save money.', 'no_transport': False}"
     },
     {
      "agent": "Planner",
@@ -726,7 +661,7 @@
     },
     {
      "agent": "Review",
-     "message": "Comfort Inn Hotel: searched cleanliness, refunds, wifi. 3 complaint(s) in 10 reviews."
+     "message": "Comfort Inn Hotel: searched cleanliness, refunds, wifi. 6 complaint(s) in 10 reviews."
     },
     {
      "agent": "Location",
@@ -781,11 +716,11 @@
      "message": "Wrote a recommendation using Gemini, limited to the shortlist facts."
     }
    ],
-   "seconds": 139.05,
+   "seconds": 82.94,
    "new_trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'priority': 'price>transport', 'budget_tight': True, 'needs': 'The traveler is a student visiting a university in Dubai Academic City without a car, looking for a budget-friendly and accessible place to save money.', 'no_transport': False}"
+     "message": "Parsed with Gemini: {'priority': 'price>transport>location>rating', 'budget_tight': True, 'needs': 'The traveler is a student visiting a university in Dubai with no car, looking to save money.', 'no_transport': False}"
     },
     {
      "agent": "Planner",
@@ -869,7 +804,7 @@
     },
     {
      "agent": "Review",
-     "message": "Comfort Inn Hotel: searched cleanliness, refunds, wifi. 3 complaint(s) in 10 reviews."
+     "message": "Comfort Inn Hotel: searched cleanliness, refunds, wifi. 6 complaint(s) in 10 reviews."
     },
     {
      "agent": "Location",
@@ -943,15 +878,15 @@
      "colva beach"
     ],
     "amenities": [
-     "wifi",
-     "breakfast"
+     "breakfast",
+     "wifi"
     ],
     "priority": "location>rating",
     "no_transport": true,
     "nights": 3,
     "budget": 24000
    },
-   "advice": "* **Top Recommendation:** Tranquil Homestay Goa\n  * **Why it fits:** It is ranked rank 1 with a guest rating of 5 and total INR 11,598, fitting well within your ₹24,000 budget.\n* **Alternatives & Trade-offs:**\n  * **Arth Exotica Resort, Colva Goa (Rank 2):** Higher total INR (18,144) with a guest rating of 5.\n  * **Cliff Heaven (Rank 3):** Lower price (11,559 INR) but a lower guest rating of 4.1.\n* **Check Before Booking:**\n  * Breakfast is not shown on the listing.\n  * Confirm that the price for 4 guests is available.\n  * Check tax inclusion on the booking page.",
+   "advice": "* **Top Recommendation**: Tranquil Homestay Goa (Rank 1). It offers the highest guest rating of 5 and best score of 83.6, with a total price of 11,598 INR.\n* **Alternatives & Trade-offs**:\n  * Arth Exotica Resort: Higher total price (18,144 INR) with a 5 guest rating and score 83.3.\n  * Cliff Heaven: Lower price (11,559 INR) but lower guest rating of 4.1 and score 80.7.\n* **Check Before Booking**:\n  * Breakfast is not shown on the listing.\n  * Confirm that a single booking for 4 guests is available.\n  * Check tax inclusion on the booking page.",
    "results": [
     {
      "name": "Tranquil Homestay Goa",
@@ -970,8 +905,8 @@
      "per_night": 3866,
      "setup": "one booking for 4 guest(s)",
      "features": {
-      "wifi": true,
-      "breakfast": false
+      "breakfast": false,
+      "wifi": true
      },
      "stop_lines": [
       "Nearest bus stop: Colva Beach, about 1.1 km (straight line)",
@@ -996,8 +931,8 @@
      "per_night": 6048,
      "setup": "one booking for 4 guest(s)",
      "features": {
-      "wifi": true,
-      "breakfast": true
+      "breakfast": true,
+      "wifi": true
      },
      "stop_lines": [
       "Nearest bus stop: Colva Beach, about 815 m (straight line)",
@@ -1022,8 +957,8 @@
      "per_night": 3853,
      "setup": "one booking for 4 guest(s)",
      "features": {
-      "wifi": true,
-      "breakfast": true
+      "breakfast": true,
+      "wifi": true
      },
      "stop_lines": [
       "Nearest bus stop: unnamed stop, about 1.4 km (straight line)",
@@ -1049,8 +984,8 @@
      "per_night": 4724,
      "setup": "2 rooms x ₹2,362 per night, each priced for 2 guests",
      "features": {
-      "wifi": true,
-      "breakfast": true
+      "breakfast": true,
+      "wifi": true
      },
      "stop_lines": [
       "Nearest bus stop: Colva Beach, about 667 m (straight line)",
@@ -1077,8 +1012,8 @@
      "per_night": 2798,
      "setup": "2 rooms x ₹1,399 per night, each priced for 2 guests",
      "features": {
-      "wifi": true,
-      "breakfast": true
+      "breakfast": true,
+      "wifi": true
      },
      "stop_lines": [
       "Nearest bus stop: Colva Beach, about 444 m (straight line)",
@@ -1105,8 +1040,8 @@
      "per_night": 1759,
      "setup": "one booking for 4 guest(s)",
      "features": {
-      "wifi": false,
-      "breakfast": false
+      "breakfast": false,
+      "wifi": false
      },
      "stop_lines": [
       "Nearest bus stop: Colva Beach, about 519 m (straight line)",
@@ -1403,7 +1338,7 @@
    "trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'city': 'goa', 'check_in': '2027-01-25', 'check_out': '2027-01-28', 'guests': 4, 'budget_per_night': 8000, 'places': ['colva beach'], 'amenities': ['wifi', 'breakfast'], 'priority': 'location>rating', 'no_transport': True}"
+     "message": "Parsed with Gemini: {'city': 'goa', 'check_in': '2027-01-25', 'check_out': '2027-01-28', 'guests': 4, 'budget_per_night': 8000, 'places': ['colva beach'], 'amenities': ['breakfast', 'wifi'], 'priority': 'location>rating', 'no_transport': True}"
     },
     {
      "agent": "Planner",
@@ -1478,11 +1413,11 @@
      "message": "Wrote a recommendation using Gemini, limited to the shortlist facts."
     }
    ],
-   "seconds": 101.82,
+   "seconds": 89.72,
    "new_trace": [
     {
      "agent": "Intake",
-     "message": "Parsed with Gemini: {'city': 'goa', 'check_in': '2027-01-25', 'check_out': '2027-01-28', 'guests': 4, 'budget_per_night': 8000, 'places': ['colva beach'], 'amenities': ['wifi', 'breakfast'], 'priority': 'location>rating', 'no_transport': True}"
+     "message": "Parsed with Gemini: {'city': 'goa', 'check_in': '2027-01-25', 'check_out': '2027-01-28', 'guests': 4, 'budget_per_night': 8000, 'places': ['colva beach'], 'amenities': ['breakfast', 'wifi'], 'priority': 'location>rating', 'no_transport': True}"
     },
     {
      "agent": "Planner",

@@ -325,7 +325,9 @@ def test_denying_a_car_keeps_transport_in_the_ranking():
     from hotelagent.agents import intake
     for text in ("I don't have my own car", "we are not travelling by car", "no car with us"):
         assert intake.says_no_transport_needed(text) is False, text
-    for text in ("we have our own car", "dont need public transport have own car", "going by car"):
+    for text in ("we have our own car", "dont need public transport have own car", "going by car",
+                 "we don't need breakfast but we have our own car", "no problem with money and we have our own car",
+                 "we don't need wifi. we have our own car"):
         assert intake.says_no_transport_needed(text) is True, text
     assert intake.says_no_transport_needed("need wifi") is None
 

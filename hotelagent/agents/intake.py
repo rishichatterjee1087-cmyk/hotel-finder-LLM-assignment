@@ -51,7 +51,9 @@ NO_TRANSPORT = (r"(don'?t|do not|dont|no) need (for )?(any )?(public )?transport
                 r"(i|we) have (a|our|my) car|rented car|public transport (is )?(not|isn'?t) (needed|important)")
 
 
-NEGATION = r"\b(no|not|don'?t|dont|without|never|can'?t|cannot|won'?t|aren'?t|isn'?t)\b[^.;,!?]*$"
+NEGATION = (r"\b(no|not|don'?t|dont|without|never|can'?t|cannot|won'?t|aren'?t|isn'?t)\b"
+            r"(\s+(have|having|has|got|own|a|an|the|my|our|any|be|to|going|travelling|traveling|coming|driving|with))*"
+            r"\s*$")  # only filler words may sit between the negation and the car phrase
 
 
 def says_no_transport_needed(text):

@@ -210,7 +210,7 @@ pdf.p("The user describes the trip to StayScout. It asks for missing details as 
       "photos when the listing has them, the price per night and for the stay, how the group is booked, travel time "
       "to every requested place, the nearest bus stop and metro station (live mode), which requested features the "
       "listing shows, review evidence with citation ids, a score breakdown and a written recommendation. Over-budget "
-      "hotels nearest the places are shown separately with the amount by which they exceed the budget.")
+      "hotels within about 7 km of a requested place are shown separately with the amount by which they exceed the budget.")
 pdf.bullets([
     "**Saves manual comparison:** prices, distance, transport and reviews are brought into one view.",
     "**Checks claims:** a listing that says \"quiet\" is rejected when reviews report noise and the user wants quiet.",
@@ -453,7 +453,7 @@ pdf.grid([["Rank", "Hotel", "Total (Rs)", "Score", "Booking setup priced"]] + [
 
 pdf.h1("13. Evaluation")
 pdf.h2("13.1 Method")
-pdf.p("Three kinds of check were run: the automated tests (37 passed, offline), a scripted evaluation of the "
+pdf.p("Three kinds of check were run: the automated tests (41 passed, offline), a scripted evaluation of the "
       "scenarios below (docs/eval.py, offline on synthetic data), and two live conversations. The synthetic data was "
       "written for this project with deliberately planted problems, so offline results show that the mechanisms work, "
       "not how accurate the system is on real hotels.")
@@ -466,7 +466,7 @@ pdf.grid([
     ["Listing contradicts reviews", "Reject the false quiet claim", f"{len(full['results'])} ranked; {full['rejected'][0]['name']} rejected citing three noise reviews", "Pass"],
     ["Incomplete information over six turns", "Ask for each gap, then continue", f"Checklist shrank turn by turn, then asked about preferences; ended with {len(SC['incomplete'][-1]['results'])} ranked hotels", "Pass"],
     ["Budget raised to 20000", "Reuse earlier work", f"{reused(changing[1])} tasks reused", "Pass"],
-    ["Dates changed", "Discard stale results", f"{reused(changing[2])} tasks reused; all redone. A wrong note said the user had mentioned 3 nights", "Partial"],
+    ["Dates changed", "Discard stale results", f"{reused(changing[2])} tasks reused; all redone" + (". A stay-length note appeared" if changing[2]["request"].get("note") else "; no stray stay-length note"), "Partial" if changing[2]["request"].get("note") else "Pass"],
     ["Nightly budget, stay length given later", "Keep the nightly amount", f"Total became Rs {SC['nightly'][-1]['request']['budget']} for 4 nights at Rs 8000", "Pass"],
     ["Stated 4 days, dates give 3 nights", "Point out the conflict", "Used the dates and showed a note", "Pass"],
     ["User has own car", "Ignore transport", f"Transport weight set to 0; {len(car['results'])} ranked", "Pass"],
@@ -499,16 +499,18 @@ pdf.p(f"**Offline Intake:** {passed} of {len(RESULTS['parser'])} casual phrasing
       "language model is used when available.")
 pdf.grid([["Input", "Offline result"]] + [[r["text"], "correct" if r["ok"] else "missed"] for r in RESULTS["parser"]],
          [120, 50], size=8.5)
-pdf.p("**Guards on interpretation.** A priority or budget tightness returned by the model is kept only if the message "
-      "contains related words; \"own car\" phrases set the transport weight to zero. Both guards were probed directly:")
+pdf.p("**Guards on interpretation.** A priority, budget tightness, requested feature or quiet wish returned by the "
+      "model is accepted only if the message contains related words; \"own car\" phrases set the transport weight to "
+      "zero unless negated. The priority and car guards were probed directly:")
 pdf.grid([["Message", "Model's priority", "Model's tight budget"]] + [
     [r["text"], "kept" if r["priority_kept"] else "dropped", "kept" if r["tight_kept"] else "dropped"]
     for r in RESULTS["probe"]["kept"]], [110, 30, 30], size=8.5)
 pdf.grid([["Message", "Transport ignored?", "Correct?"]] + [
-    [r["text"], "yes" if r["transport_zeroed"] else "no", "yes" if r["transport_zeroed"] == (r["text"] == "we have our own car") else "no"]
+    [r["text"], "yes" if r["transport_zeroed"] else "no", "yes" if r["transport_zeroed"] == r["expected"] else "no"]
     for r in RESULTS["probe"]["car"]], [110, 30, 30], size=8.5)
 pdf.p("The first guard errs on the side of caution: it can drop a real preference (the student message), after which "
-      "the user is asked. The second table shows a defect: two negated phrases are read as having a car.")
+      "the user is asked. In the second table, a negation cancels a car phrase only when it applies to it directly. "
+      "Unusual phrasings outside these may still be misread.")
 pdf.h2("13.5 Live runs")
 times = [s["seconds"] for s in LIVE["steps"]]
 goa = LIVE["goa"][-1]
@@ -523,8 +525,8 @@ pdf.grid([
     ["Flag, not filter", f"The Dubai top pick ({last['results'][0]['name']}) does not list the requested wifi and had no review text. Both were flagged."],
     ["Group pricing", f"In Goa, {rooms} of {len(goa['results'])} shortlisted hotels were cheapest as separate rooms, the rest as one booking for four. Availability is unconfirmed."],
     ["Thin ratings", f"{goa['results'][0]['name']} ranked first with a 5/5 rating and only 3 review snippets."],
-    ["\"Close by\" heading", "In Dubai, one filtered hotel under that heading was 3.2 km away; the other four were 14 to 19 km away."],
-    ["Model variation", "In the live screenshot run Gemini also added parking to the requested features; in the trace run of the same sentence it did not."],
+    ["Filtered-out list", f"All hotels listed were within 7 km: {len(last['nearby'])} in Dubai ({min(last['nearby'][0]['km'].values())} km) and {len(goa['nearby'])} in Goa (furthest {max(min(n['km'].values()) for n in goa['nearby'])} km). An earlier run had listed Dubai hotels up to 19 km away."],
+    ["Requested features", f"The Goa run kept exactly the features asked for: {', '.join(goa['request']['amenities'])}. An earlier screenshot run had added parking."],
     ["Unverified data", "Whether taxes are included was unknown for the live offers, and was flagged."],
 ], [48, 122], size=8.5)
 pdf.h2("13.6 Defects reported by the user during use, now fixed")
@@ -536,20 +538,22 @@ pdf.grid([
     ["Preferences the user never stated skipped the questions", "Model-supplied preferences need supporting words", "Automated test and live run"],
     ["The app crashed on chat history stored in an older form", "Old entries are converted when the page loads", "Code reading only"],
 ], [62, 76, 32], size=8.5)
-pdf.h2("13.7 Other defects fixed during development")
+pdf.h2("13.7 Defects found while preparing this report, now fixed")
+pdf.grid([
+    ["Defect", "Fix", "Checked by"],
+    ["\"I don't have my own car\" was read as having a car", "Negated car phrases keep transport in the ranking", "Automated test and probe (13.4)"],
+    ["After a date change the app claimed the user had mentioned a number of nights", "Only a stay length actually typed is compared", "Automated test and scenario run"],
+    ["The filtered-out list included distant hotels", "Only hotels within about 7 km of a requested place are listed (at most 12)", "Automated test and live run"],
+    ["An unrelated earlier negation cancelled \"we have our own car\"", "Negation must apply directly to the car phrase", "Automated test and probe (13.4)"],
+    ["The model added features the user had not asked for", "A feature changes only if the message names it", "Automated test and direct probe with a stubbed model"],
+], [62, 70, 38], size=8.5)
+pdf.h2("13.8 Other defects fixed during development")
 pdf.bullets([
     "The Planner could stop without running the Critic when all remaining tasks were cached or skipped.",
     "Dates and amounts typed next to place names were read as part of the place.",
     "The live search asked only for hotels in the city and missed a hotel inside the requested area.",
     "Saved search responses failed to load on Windows because of a text encoding mismatch.",
 ])
-pdf.h2("13.8 Defects still open, found while preparing this report")
-pdf.bullets([
-    "After a change of dates, the app can say \"You mentioned 3 days or nights\" when the user did not; it compares with the previous stay.",
-    "\"I don't have my own car\" and \"we are not travelling by car\" are read as having a car, so transport is ignored.",
-    "The \"Close by, but filtered out\" list can include hotels that are not close.",
-])
-
 # ---------------------------------------------------------------- 14
 pdf.h1("14. Why this is more than a chatbot or a fixed workflow")
 pdf.grid([
@@ -573,7 +577,7 @@ pdf.p("The order of work is not fixed: the number of hotels examined, whether re
 pdf.h1("15. Limitations and possible improvements")
 pdf.grid([
     ["Limitation", "Possible improvement"],
-    ["Open defects listed in 13.8", "Compare only with a stay length typed in the same message; handle negation; filter the nearby list by distance"],
+    ["Car ownership is read with text patterns, so unusual phrasings may be misread", "Confirm with the user when unsure"],
     ["Live transport points mostly use public transport time to the airport; bus and metro distances are straight lines and do not affect the score", "Transit routes to the user's places"],
     ["The free OpenStreetMap transport servers can fail", "A paid or self-hosted service"],
     ["Google Maps integration is written but has never been run with a key", "Test with a restricted key"],
@@ -582,7 +586,7 @@ pdf.grid([
     ["Only the first page of each search is read and about ten hotels are examined", "Pagination within a request budget"],
     ["Missing requested features only lower the score, so a top pick may lack one", "Let the user mark features as essential"],
     ["Ratings are not weighted by the number of reviews", "Use review counts"],
-    ["The guard on model output covers priorities and budget tightness, not features", "Validate or confirm all extracted fields"],
+    ["Guards on model output rely on keywords and do not cover every field", "Validate or confirm all extracted fields"],
     ["Trade-off suggestions ignore the other filters, so a first choice may not be enough", "Suggest only changes that yield a result"],
     ["Several scores can be almost identical", "Show ties and what separates them"],
     ["Advisor output is only weakly verified", "Check every number and name against the shortlist"],
@@ -590,7 +594,7 @@ pdf.grid([
     ["Offline parser handles only common phrasings; sample data covers Goa only", "Broader data and parser tests"],
     ["No question answering about a shortlisted hotel; state is lost on restart", "A question-answering agent and persistent state"],
     ["Evaluation is scripted and small, with no user study", "Real queries, labelled review data and user feedback"],
-], [100, 70], size=8.5)
+], [100, 70], size=7.8)
 pdf.p("**Responsible use:** requests are sent to third-party services (Gemini, SerpApi, OpenStreetMap). Free-tier "
       "model inputs may be used by the provider, so personal details should not be entered. The public "
       "OpenStreetMap servers are suitable only for light use. Prices and availability must be checked on the booking "
