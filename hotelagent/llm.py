@@ -6,6 +6,9 @@ from . import config
 
 BACKUPS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
 last_error = None
+TIMEOUT_MS = 30000     # a call with no limit can hang for minutes when the service is busy
+COOLDOWN = 300         # seconds to skip a model that has just failed
+_skip_until = {}
 
 
 def available():
@@ -20,8 +23,10 @@ def ask_json(prompt):
     from google import genai
     models = [config.get("GEMINI_MODEL", "gemini-3.8-flash"), *BACKUPS]
     for model in dict.fromkeys(models):
+        if time.time() < _skip_until.get(model, 0):
+            continue
         try:
-            client = genai.Client(api_key=config.get("GEMINI_API_KEY"))
+            client = genai.Client(api_key=config.get("GEMINI_API_KEY"), http_options={"timeout": TIMEOUT_MS})
             reply = client.models.generate_content(
                 model=model, contents=prompt,
                 config={"response_mime_type": "application/json", "temperature": 0})
@@ -30,5 +35,6 @@ def ask_json(prompt):
             return result
         except Exception as exc:  # quota, network or bad JSON: try the next model, don't crash
             last_error = f"{model}: {type(exc).__name__}: {str(exc)[:160]}"
-            time.sleep(1)
+            if not isinstance(exc, ValueError):  # bad JSON is not an outage
+                _skip_until[model] = time.time() + COOLDOWN
     return None

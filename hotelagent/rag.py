@@ -20,7 +20,7 @@ def embed(texts):
     if config.get("GEMINI_API_KEY"):
         try:
             from google import genai
-            client = genai.Client(api_key=config.get("GEMINI_API_KEY"))
+            client = genai.Client(api_key=config.get("GEMINI_API_KEY"), http_options={"timeout": 30000})
             result = client.models.embed_content(model="gemini-embedding-001", contents=texts)
             return [e.values for e in result.embeddings], "gemini"
         except Exception:
